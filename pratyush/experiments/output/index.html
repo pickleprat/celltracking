@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset='utf-8'>
+<title>DIC-C2DH-HeLa / 01 — label space explorer</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:1100px;margin:32px auto;
+padding:0 16px;background:#111;color:#eee;}
+h1{font-size:22px} h2{font-size:18px;border-bottom:1px solid #444;padding-bottom:6px;margin-top:48px}
+p.caption{color:#ccc;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0}
+.cell{flex:1 1 220px;text-align:center}
+.cell img{max-width:100%;border:1px solid #333;border-radius:4px}
+.cell div.lbl{margin-top:6px;color:#9ad;font-size:13px}
+</style></head><body>
+<h1>DIC-C2DH-HeLa / 01 &mdash; checking id semantics against man_track.txt</h1>
+<p class='caption'>Generated locally by pratyush/experiments/visualize.py. Re-run with different CELL_TYPE / MOVIE / SEG_FRAME / SERIES_FRAMES constants to explore more.</p>
+<h2>Part 0a — original raw frame (frame 002)</h2>
+<p class='caption'>Straight from train/DIC-C2DH-HeLa/01/t002.tif, untouched.</p>
+<div class='row'>
+<div class='cell'><img src='images/0_raw_002.png'><div class='lbl'>raw microscopy frame</div></div>
+</div>
+<h2>Part 0b — GT/SEG file (frame 002)</h2>
+<p class='caption'>Left: the file's own pixel groupings (background=0, each cell an integer id 1..10), contrast-stretched so you can see them — no color palette or text added, just spread across the gray range so it's visible instead of solid black. Right: same pixels, with my color palette + id numbers drawn on top for legibility.</p>
+<div class='row'>
+<div class='cell'><img src='images/0_seg_gray_002.png'><div class='lbl'>man_seg002.tif (file, stretched)</div></div>
+<div class='cell'><img src='images/0_seg_labeled_002.png'><div class='lbl'>same file, colored + ids</div></div>
+</div>
+<h2>Part 0c — GT/TRA file (frame 002)</h2>
+<p class='caption'>Left: man_track002.tif's own pixel groupings, stretched the same way — notice these blobs are much smaller than GT/SEG's, because TRA only marks a patch inside each cell, not its full outline. Right: colored + persistent ids drawn on top.</p>
+<div class='row'>
+<div class='cell'><img src='images/0_tra_gray_002.png'><div class='lbl'>man_track002.tif (file, stretched)</div></div>
+<div class='cell'><img src='images/0_tra_labeled_002.png'><div class='lbl'>same file, colored + ids</div></div>
+</div>
+<h2>Part 0d — ST/SEG file (frame 002)</h2>
+<p class='caption'>Left: 01_ST/SEG/man_seg002.tif's own pixel groupings, stretched the same way — full silhouettes like GT/SEG, but the underlying integer values are the persistent track ids (same as TRA), not a 1..N per-frame renumbering. Right: colored + ids.</p>
+<div class='row'>
+<div class='cell'><img src='images/0_st_gray_002.png'><div class='lbl'>man_seg002.tif (file, stretched)</div></div>
+<div class='cell'><img src='images/0_st_labeled_002.png'><div class='lbl'>same file, colored + ids</div></div>
+</div>
+<h2>Part A — same frame, two label spaces (frame 002)</h2>
+<p class='caption'><b>GT/SEG</b> (middle) is the full, precisely-drawn human boundary for each cell, numbered 1..N fresh in this frame alone. <b>GT/TRA</b> (right) is a small marker blob inside each cell carrying its <i>persistent</i> track id from man_track.txt — it is <b>not</b> a full segmentation (its pixel count is only ~5%% of SEG's). Mapping found by majority vote under each TRA marker: TRA 1&rarr;SEG 1, TRA 5&rarr;SEG 2, TRA 7&rarr;SEG 3, TRA 11&rarr;SEG 4, TRA 15&rarr;SEG 5, TRA 19&rarr;SEG 6, TRA 23&rarr;SEG 7, TRA 27&rarr;SEG 8, TRA 32&rarr;SEG 9, TRA 34&rarr;SEG 10. Same physical cells, two different id schemes.</p>
+<div class='row'>
+<div class='cell'><img src='images/a_raw_002.png'><div class='lbl'>raw</div></div>
+<div class='cell'><img src='images/a_seg_002.png'><div class='lbl'>GT/SEG (per-frame id)</div></div>
+<div class='cell'><img src='images/a_tra_002.png'><div class='lbl'>GT/TRA (persistent id)</div></div>
+</div>
+<h2>Part B — GT/TRA tracked series, frames 0-6</h2>
+<p class='caption'>Same persistent id &rarr; same color across every frame here. Track ids 1,5,7,11,15,19,... carry straight through unchanged, matching the start/end rows for those ids in man_track.txt.</p>
+<div class='row'>
+<div class='cell'><img src='images/b_tra_000.png'><div class='lbl'>frame 000</div></div>
+<div class='cell'><img src='images/b_tra_001.png'><div class='lbl'>frame 001</div></div>
+<div class='cell'><img src='images/b_tra_002.png'><div class='lbl'>frame 002 (GT/SEG also exists here)</div></div>
+<div class='cell'><img src='images/b_tra_003.png'><div class='lbl'>frame 003</div></div>
+<div class='cell'><img src='images/b_tra_004.png'><div class='lbl'>frame 004</div></div>
+<div class='cell'><img src='images/b_tra_005.png'><div class='lbl'>frame 005 (GT/SEG also exists here)</div></div>
+<div class='cell'><img src='images/b_tra_006.png'><div class='lbl'>frame 006</div></div>
+</div>
+<h2>Part C — ST/SEG vs GT/TRA (frame 002)</h2>
+<p class='caption'>ST/SEG's label set equals GT/TRA's label set here: True. ST/SEG is <b>not</b> randomly/locally renumbered each frame &mdash; it already carries the same persistent ids as GT/TRA, just drawn as a full silhouette (like SEG) instead of a small marker.</p>
+<div class='row'>
+<div class='cell'><img src='images/c_tra_002.png'><div class='lbl'>GT/TRA (marker, persistent id)</div></div>
+<div class='cell'><img src='images/c_st_002.png'><div class='lbl'>ST/SEG (full mask, same persistent id)</div></div>
+</div>
+<h2>Part D — ERR_SEG vs ST/SEG (frame 002)</h2>
+<p class='caption'>Foreground pixels identical to ST/SEG: True. Same exact cell shapes, but ERR_SEG numbers them 1..N fresh per frame (like GT/SEG) instead of using the persistent track id. Looks like the same underlying instance masks as ST, before/without the persistent-id assignment step &mdash; exact intended use is still unconfirmed.</p>
+<div class='row'>
+<div class='cell'><img src='images/d_st_002.png'><div class='lbl'>ST/SEG (persistent id)</div></div>
+<div class='cell'><img src='images/d_err_002.png'><div class='lbl'>ERR_SEG (per-frame id)</div></div>
+</div>
+</body></html>

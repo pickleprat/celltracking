@@ -1,0 +1,31 @@
+[project]
+name = "celltracking"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "pickleprat", email = "prat16here@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "pillow>=13.0.0",
+    "torch>=2.6.0",
+    "torchvision>=0.21.0",
+]
+
+[project.scripts]
+celltracking = "celltracking:main"
+download = "celltracking.scripts.download:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
